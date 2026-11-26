@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Генератор пожеланий ✨</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #CDBEF0 0%, #9b7fd4 25%, #6b4fa0 50%, #4a2d7a 75%, #2A0435 100%);
+    background-size: 400% 400%;
+    animation: gradient 15s ease infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  @keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .confetti {
+    position: fixed;
+    width: 10px; height: 10px;
+    pointer-events: none;
+    opacity: 0.8;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+  .container {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 25px;
+    padding: 40px 30px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(42, 4, 53, 0.4);
+    text-align: center;
+    position: relative;
+    z-index: 10;
+  }
+  h1 {
+    font-size: 2em;
+    background: linear-gradient(45deg, #6b4fa0, #2A0435, #9b7fd4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+  .subtitle {
+    color: #6b4fa0;
+    margin-bottom: 25px;
+    font-size: 0.95em;
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .topic-btn {
+    padding: 8px 14px;
+    border: 2px solid #CDBEF0;
+    background: white;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.25s;
+    color: #2A0435;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .topic-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .topic-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(107, 79, 160, 0.3); }
+  .topic-btn.active {
+    background: linear-gradient(45deg, #6b4fa0, #2A0435);
+    color: white;
+    border-color: transparent;
+  }
+  .topic-btn.active svg path,
+  .topic-btn.active svg circle,
+  .topic-btn.active svg rect,
+  .topic-btn.active svg polygon {
+    fill: white;
+    stroke: white;
+  }
+  .wish-box {
+    background: linear-gradient(135deg, #f5f0ff, #e8dcf5);
+    border-radius: 20px;
+    padding: 30px 25px;
+    margin: 20px 0;
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25em;
+    line-height: 1.5;
+    color: #2A0435;
+    position: relative;
+    transition: all 0.3s;
+    border: 2px dashed #CDBEF0;
+  }
+  .wish-box.animated {
+    animation: pop 0.6s ease;
+  }
+  @keyframes pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    60% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .wish-text { font-weight: 500; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .wish-text svg {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .btn-main {
+    background: linear-gradient(45deg, #6b4fa0, #2A0435, #9b7fd4);
+    color: white;
+    border: none;
+    padding: 15px 35px;
+    font-size: 1.1em;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(42, 4, 53, 0.4);
+    transition: all 0.25s;
+    margin: 5px;
+  }
+  .btn-main:hover { transform: translateY(-3px); box-shadow: 0 12px 25px rgba(42, 4, 53, 0.5); }
+  .btn-main:active { transform: translateY(0); }
+  .btn-secondary {
+    background: white;
+    color: #6b4fa0;
+    border: 2px solid #6b4fa0;
+    padding: 12px 25px;
+    font-size: 0.95em;
+    border-radius: 50px;
+    cursor: pointer;
+    margin: 5px;
+    transition: all 0.25s;
+  }
+  .btn-secondary:hover { background: #f5f0ff; }
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #2A0435;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 30px;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .footer {
+    margin-top: 20px;
+    color: #6b4fa0;
+    font-size: 0.85em;
+  }
+  .author {
+    margin-top: 8px;
+    font-size: 0.8em;
+    color: #9b7fd4;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>
+    <svg style="width:32px;height:32px;vertical-align:middle;margin-right:8px;" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#6b4fa0"/>
+    </svg>
+    Генератор пожеланий
+    <svg style="width:32px;height:32px;vertical-align:middle;margin-left:8px;" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#6b4fa0"/>
+    </svg>
+  </h1>
+  <p class="subtitle">Выбери тему или доверься судьбе</p>
+
+  <div class="topics" id="topics">
+    <button class="topic-btn active" data-topic="all">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6H4V18C4 19.1 4.9 20 6 20H18C19.1 20 20 19.1 20 18V6ZM20 4C20 2.9 19.1 2 18 2H6C4.9 2 4 2.9 4 4V6H20V4ZM12 14C10.9 14 10 13.1 10 12C10 10.9 10.9 10 12 10C13.1 10 14 10.9 14 12C14 13.1 13.1 14 12 14Z" fill="#6b4fa0"/></svg>
+      Всё сразу
+    </button>
+    <button class="topic-btn" data-topic="love">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.27 2 8.5C2 5.41 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.08C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.41 22 8.5C22 12.27 18.6 15.36 13.45 20.03L12 21.35Z" fill="#6b4fa0"/></svg>
+      Любовь
+    </button>
+    <button class="topic-btn" data-topic="health">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22L6.66 19.7C7.14 19.87 7.64 20 8 20C19 20 22 3 22 3C21 5 14 5.25 9 6.25C4 7.25 2 11.5 2 13.5C2 15.5 3.75 17.25 3.75 17.25C7 8 17 8 17 8Z" fill="#6b4fa0"/></svg>
+      Здоровье
+    </button>
+    <button class="topic-btn" data-topic="money">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#6b4fa0"/><path d="M12 7V17M9 10C9 10 10 9 12 9C14 9 15 10 15 11C15 12 14 12.5 12 13C10 13.5 9 14 9 15C9 16 10 17 12 17" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Финансы
+    </button>
+    <button class="topic-btn" data-topic="beauty">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 12L12 22L22 12L12 2Z" fill="#6b4fa0"/><path d="M12 6L6 12L12 18L18 12L12 6Z" fill="#CDBEF0"/></svg>
+      Внешний вид
+    </button>
+    <button class="topic-btn" data-topic="friends">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 11C17.66 11 18.99 9.66 18.99 8C18.99 6.34 17.66 5 16 5C14.34 5 13 6.34 13 8C13 9.66 14.34 11 16 11ZM8 11C9.66 11 10.99 9.66 10.99 8C10.99 6.34 9.66 5 8 5C6.34 5 5 6.34 5 8C5 9.66 6.34 11 8 11ZM8 13C5.67 13 1 14.17 1 16.5V19H15V16.5C15 14.17 10.33 13 8 13ZM16 13C15.71 13 15.38 13.02 15.03 13.05C16.19 13.89 17 15.02 17 16.5V19H23V16.5C23 14.17 18.33 13 16 13Z" fill="#6b4fa0"/></svg>
+      Друзья
+    </button>
+    <button class="topic-btn" data-topic="work">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6H16V4C16 2.89 15.11 2 14 2H10C8.89 2 8 2.89 8 4V6H4C2.89 6 2 6.89 2 8V19C2 20.11 2.89 21 4 21H20C21.11 21 22 20.11 22 19V8C22 6.89 21.11 6 20 6ZM10 4H14V6H10V4ZM20 19H4V8H20V19Z" fill="#6b4fa0"/></svg>
+      Работа
+    </button>
+    <button class="topic-btn" data-topic="surprise">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6H4V18C4 19.1 4.9 20 6 20H18C19.1 20 20 19.1 20 18V6ZM20 4C20 2.9 19.1 2 18 2H6C4.9 2 4 2.9 4 4V6H20V4Z" fill="#6b4fa0"/><path d="M12 2L12 6M8 4H16" stroke="#CDBEF0" stroke-width="2" stroke-linecap="round"/></svg>
+      Сюрприз
+    </button>
+    <button class="topic-btn" data-topic="humor">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#6b4fa0"/><circle cx="9" cy="10" r="1.5" fill="white"/><circle cx="15" cy="10" r="1.5" fill="white"/><path d="M8 14C8 14 9.5 16 12 16C14.5 16 16 14 16 14" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+      Юмор
+    </button>
+  </div>
+
+  <div class="wish-box" id="wishBox">
+    <div class="wish-text" id="wishText">Нажми кнопку, чтобы получить своё пожелание 👇</div>
+  </div>
+
+  <div>
+    <button class="btn-main" id="generateBtn">Получить пожелание</button>
+    <button class="btn-secondary" id="copyBtn">Копировать</button>
+  </div>
+
+  <p class="footer">Сделано с любовью</p>
+  <p class="author">Идея: Заболотская Татьяна</p>
+</div>
+
+<div class="toast" id="toast">Скопировано!</div>
+
+<script>
+const iconSVG = {
+  love: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.27 2 8.5C2 5.41 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.08C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.41 22 8.5C22 12.27 18.6 15.36 13.45 20.03L12 21.35Z" fill="#6b4fa0"/></svg>',
+  health: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22L6.66 19.7C7.14 19.87 7.64 20 8 20C19 20 22 3 22 3C21 5 14 5.25 9 6.25C4 7.25 2 11.5 2 13.5C2 15.5 3.75 17.25 3.75 17.25C7 8 17 8 17 8Z" fill="#6b4fa0"/></svg>',
+  money: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#6b4fa0"/><path d="M12 7V17M9 10C9 10 10 9 12 9C14 9 15 10 15 11C15 12 14 12.5 12 13C10 13.5 9 14 9 15C9 16 10 17 12 17" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  beauty: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 12L12 22L22 12L12 2Z" fill="#6b4fa0"/><path d="M12 6L6 12L12 18L18 12L12 6Z" fill="#CDBEF0"/></svg>',
+  friends: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M16 11C17.66 11 18.99 9.66 18.99 8C18.99 6.34 17.66 5 16 5C14.34 5 13 6.34 13 8C13 9.66 14.34 11 16 11ZM8 11C9.66 11 10.99 9.66 10.99 8C10.99 6.34 9.66 5 8 5C6.34 5 5 6.34 5 8C5 9.66 6.34 11 8 11ZM8 13C5.67 13 1 14.17 1 16.5V19H15V16.5C15 14.17 10.33 13 8 13ZM16 13C15.71 13 15.38 13.02 15.03 13.05C16.19 13.89 17 15.02 17 16.5V19H23V16.5C23 14.17 18.33 13 16 13Z" fill="#6b4fa0"/></svg>',
+  work: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6H16V4C16 2.89 15.11 2 14 2H10C8.89 2 8 2.89 8 4V6H4C2.89 6 2 6.89 2 8V19C2 20.11 2.89 21 4 21H20C21.11 21 22 20.11 22 19V8C22 6.89 21.11 6 20 6ZM10 4H14V6H10V4ZM20 19H4V8H20V19Z" fill="#6b4fa0"/></svg>',
+  surprise: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6H4V18C4 19.1 4.9 20 6 20H18C19.1 20 20 19.1 20 18V6ZM20 4C20 2.9 19.1 2 18 2H6C4.9 2 4 2.9 4 4V6H20V4Z" fill="#6b4fa0"/><path d="M12 2L12 6M8 4H16" stroke="#CDBEF0" stroke-width="2" stroke-linecap="round"/></svg>',
+  humor: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" fill="#6b4fa0"/><circle cx="9" cy="10" r="1.5" fill="white"/><circle cx="15" cy="10" r="1.5" fill="white"/><path d="M8 14C8 14 9.5 16 12 16C14.5 16 16 14 16 14" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="#6b4fa0"/></svg>'
+};
+
+const wishes = {
+  love: [
+    iconSVG.love + " Пусть твоё сердце будет наполнено любовью до краёв!",
+    iconSVG.love + " Желаю встретить того, кто будет смотреть на тебя как на чудо.",
+    iconSVG.love + " Пусть каждый день приносит тебе новое признание в любви.",
+    iconSVG.love + " Любовь уже в пути — просто открой дверь!",
+    iconSVG.love + " Желаю отношений, в которых ты расцветаешь с каждым днём.",
+    iconSVG.love + " Пусть рядом будут только те, кто ценит твоё сердце.",
+    iconSVG.love + " Желаю любви такой сильной, что она лечит душу.",
+    iconSVG.love + " Пусть каждое «люблю» будет искренним и тёплым.",
+    iconSVG.love + " Желаю, чтобы тебя любили именно таким, какой ты есть.",
+    iconSVG.love + " Пусть любовь кружит голову и согревает сердце.",
+    iconSVG.love + " Желаю сказочной любви с самым счастливым концом.",
+    iconSVG.love + " Пусть чувства будут ярче, чем закат над морем."
+  ],
+  health: [
+    iconSVG.health + " Желаю здоровья крепче сибирского мороза!",
+    iconSVG.health + " Пусть каждая клеточка твоего тела ликует от энергии.",
+    iconSVG.health + " Желаю бодрости духа и силы на все задуманные дела!",
+    iconSVG.health + " Пусть здоровье будет твоим самым надёжным спутником.",
+    iconSVG.health + " Желаю просыпаться каждое утро с улыбкой и полным зарядом!",
+    iconSVG.health + " Пусть тело будет лёгким, а мысли — ясными.",
+    iconSVG.health + " Желаю энергии на 100 лет вперёд!",
+    iconSVG.health + " Пусть каждый день добавляет тебе сил и радости.",
+    iconSVG.health + " Желаю здоровья, которое не подводит даже в понедельник.",
+    iconSVG.health + " Пусть иммунитет будет крепче любого кофе по утрам.",
+    iconSVG.health + " Желаю жить так, чтобы врачи завидовали.",
+    iconSVG.health + " Пусть каждый вдох наполняет тебя жизнью."
+  ],
+  money: [
+    iconSVG.money + " Пусть деньги липнут к тебе, как мёд к ложке!",
+    iconSVG.money + " Желаю кошелёк, который никогда не пустеет.",
+    iconSVG.money + " Пусть финансы растут быстрее, чем ты успеваешь их тратить.",
+    iconSVG.money + " Желаю таких доходов, чтобы не смотреть на цены.",
+    iconSVG.money + " Пусть деньги приходят легко, остаются надолго и приумножаются.",
+    iconSVG.money + " Желаю зарплату, от которой кружится голова (в хорошем смысле!).",
+    iconSVG.money + " Пусть банковский счёт радует каждый день.",
+    iconSVG.money + " Желаю финансовых возможностей исполнять любые мечты.",
+    iconSVG.money + " Пусть удача в деньгах станет твоей привычкой.",
+    iconSVG.money + " Желаю, чтобы «денег нет» стало фразой из прошлого.",
+    iconSVG.money + " Пусть каждая покупка будет в радость, а не в кредит.",
+    iconSVG.money + " Желаю такого богатства, чтобы хватало делиться."
+  ],
+  beauty: [
+    iconSVG.beauty + " Ты прекрасен/прекрасна — и с каждым днём всё больше!",
+    iconSVG.beauty + " Пусть твоя красота ослепляет всех вокруг.",
+    iconSVG.beauty + " Желаю просыпаться и влюбляться в себя в зеркале.",
+    iconSVG.beauty + " Пусть стиль, харизма и обаяние будут твоими спутниками.",
+    iconSVG.beauty + " Желаю выглядеть так, чтобы прохожие оборачивались.",
+    iconSVG.beauty + " Пусть каждое фото будет шедевром без фильтров.",
+    iconSVG.beauty + " Желаю сиять ярче всех звёзд на небе.",
+    iconSVG.beauty + " Пусть твоя улыбка будет самым красивым украшением.",
+    iconSVG.beauty + " Желаю чувствовать себя великолепно в любой одежде.",
+    iconSVG.beauty + " Пусть возраст будет только цифрой, а не состоянием души.",
+    iconSVG.beauty + " Желаю быть магнитом для комплиментов.",
+    iconSVG.beauty + " Пусть каждое утро начинается с мысли: «Вау, это я!»"
+  ],
+  friends: [
+    iconSVG.friends + " Желаю друзей, которые понимают с полуслова.",
+    iconSVG.friends + " Пусть рядом будут только искренние и верные люди.",
+    iconSVG.friends + " Желаю компании, с которой всегда весело и тепло.",
+    iconSVG.friends + " Пусть друзья будут твоей опорой и вдохновением.",
+    iconSVG.friends + " Желаю тех, кто позвонит в 3 часа ночи — и не осудит.",
+    iconSVG.friends + " Пусть дружба будет крепче любого кофе.",
+    iconSVG.friends + " Желаю людей, рядом с которыми ты — лучшая версия себя.",
+    iconSVG.friends + " Пусть в твоей жизни будут те, кто верит в тебя больше, чем ты сам.",
+    iconSVG.friends + " Желаю друзей, с которыми можно и помолчать, и хохотать до слёз.",
+    iconSVG.friends + " Пусть твой круг общения будет маленьким, но самым тёплым.",
+    iconSVG.friends + " Желаю тех, кто всегда на твоей стороне.",
+    iconSVG.friends + " Пусть рядом будут люди, которые делают жизнь ярче."
+  ],
+  work: [
+    iconSVG.work + " Желаю работы, которая приносит удовольствие и деньги.",
+    iconSVG.work + " Пусть карьера взлетает быстрее, чем ты планировал.",
+    iconSVG.work + " Желаю начальника, который ценит и премирует.",
+    iconSVG.work + " Пусть каждый проект становится успешным.",
+    iconSVG.work + " Желаю таких идей, от которых горят глаза.",
+    iconSVG.work + " Пусть понедельник будет любимым днём недели.",
+    iconSVG.work + " Желаю работы, которая не выглядит как работа.",
+    iconSVG.work + " Пусть твои достижения замечают и вознаграждают.",
+    iconSVG.work + " Желаю коллег, с которыми приятно пить кофе.",
+    iconSVG.work + " Пусть все цели достигаются легко и в срок.",
+    iconSVG.work + " Желаю такого успеха, чтобы пришлось нанимать ассистента.",
+    iconSVG.work + " Пусть каждый день приближает к мечте."
+  ],
+  surprise: [
+    iconSVG.surprise + " Пусть сегодня случится то, чего ты совсем не ждал!",
+    iconSVG.surprise + " Вселенная готовит для тебя приятный сюрприз.",
+    iconSVG.surprise + " Желаю неожиданной радости прямо из ниоткуда.",
+    iconSVG.surprise + " Пусть впереди тебя ждёт нечто волшебное.",
+    iconSVG.surprise + " Сегодня — день, когда мечты начинают сбываться.",
+    iconSVG.surprise + " Будь готов: жизнь готовит тебе классный поворот!",
+    iconSVG.surprise + " Желаю сюрприза, от которого перехватит дыхание.",
+    iconSVG.surprise + " Пусть ближайшее будущее окажется лучше всех планов.",
+    iconSVG.surprise + " Желаю момента, который ты будешь вспоминать с улыбкой годами.",
+    iconSVG.surprise + " Пусть удача найдёт тебя там, где не ждёшь.",
+    iconSVG.surprise + " Желаю чуда, в которое так хочется верить.",
+    iconSVG.surprise + " Пусть жизнь удивляет только приятно."
+  ],
+  humor: [
+    iconSVG.humor + " Желаю, чтобы единственной проблемой было — куда поехать в отпуск: на Мальдивы или в Дубай.",
+    iconSVG.humor + " Пусть жизнь будет как комедия — со счастливым концом и без драм.",
+    iconSVG.humor + " Желаю столько счастья, чтобы соседи начали подозревать магию.",
+    iconSVG.humor + " Пусть всё в жизни складывается, как Wi-Fi — стабильно и без разрывов.",
+    iconSVG.humor + " Желаю, чтобы калории от торта не считались — это научный факт!",
+    iconSVG.humor + " Пусть твой банк не понимает, откуда приходят деньги, но радуется.",
+    iconSVG.humor + " Желаю, чтобы будильник звонил, а ты просыпался уже отдохнувшим.",
+    iconSVG.humor + " Пусть кот дома уважает, а начальник боится (в хорошем смысле).",
+    iconSVG.humor + " Желаю жизни, в которой «я на диете» означает только выбор между двумя десертами.",
+    iconSVG.humor + " Пусть всё, что ты гуглишь, находится с первой попытки.",
+    iconSVG.humor + " Желаю, чтобы понедельник был как пятница — только с кофе.",
+    iconSVG.humor + " Пусть нервные клетки восстанавливаются быстрее, чем появляются поводы для стресса."
+  ]
+};
+
+let currentTopic = 'all';
+let lastWish = '';
+
+const topicsEl = document.getElementById('topics');
+const wishText = document.getElementById('wishText');
+const wishBox = document.getElementById('wishBox');
+const generateBtn = document.getElementById('generateBtn');
+const copyBtn = document.getElementById('copyBtn');
+const toast = document.getElementById('toast');
+
+topicsEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('.topic-btn');
+  if (btn) {
+    document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTopic = btn.dataset.topic;
+  }
+});
+
+function getRandomWish() {
+  let pool = [];
+  if (currentTopic === 'all') {
+    Object.values(wishes).forEach(arr => pool.push(...arr));
+  } else {
+    pool = wishes[currentTopic];
+  }
+  let wish;
+  let attempts = 0;
+  do {
+    wish = pool[Math.floor(Math.random() * pool.length)];
+    attempts++;
+  } while (wish === lastWish && pool.length > 1 && attempts < 10);
+  lastWish = wish;
+  return wish;
+}
+
+function showWish() {
+  const wish = getRandomWish();
+  wishBox.classList.remove('animated');
+  void wishBox.offsetWidth;
+  wishText.innerHTML = wish;
+  wishBox.classList.add('animated');
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#CDBEF0', '#6b4fa0', '#2A0435', '#9b7fd4', '#ffffff', '#4a2d7a'];
+  for (let i = 0; i < 25; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.top = '-20px';
+    if (Math.random() > 0.5) c.style.borderRadius = '50%';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+copyBtn.addEventListener('click', () => {
+  if (!lastWish) return;
+  const textToCopy = lastWish.replace(/<svg[^>]*>[\s\S]*?<\/svg>/g, '').trim();
+  navigator.clipboard.writeText(textToCopy).then(() => {
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = textToCopy;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1800);
+  });
+});
+
+generateBtn.addEventListener('click', showWish);
+
+window.addEventListener('load', () => {
+  setTimeout(launchConfetti, 500);
+});
+</script>
+
+</body>
+</html>
